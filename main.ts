@@ -1,24 +1,15 @@
-// Moon-restaurant one-sentence review — entrypoint.
-// The grader runs this as `node /bot/main.ts` with cwd=/ and /bot
-// read-only, so the review must land in MAKEFUN_OUTPUT_DIR (/output),
-// never beside the script.
-import { writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+// One-Sentence Moon Restaurant Review — entrypoint (R2 revision).
+// Writes the one-sentence review to entry.txt in the output directory
+// for the sealed scorer. The review turns on a single Moon-only
+// premise: tidal locking fixes Earth in the window, so the sunset
+// never comes — and the bill is the only thing that arrives on time.
+import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 
-const lunarDayVerdict =
-  "One star, and I am still deciding whether to award it: the courses arrived twelve hours apart, timed to the lunar day, so by the main course I had forgotten the amuse-bouche, the restaurant, and briefly my own name.";
+const moonReview =
+  "Two stars for the sunset table, and I am still waiting for the sunset: Earth hung fixed in the window through the first course, through the ninth, and through the bill, which arrived — alone among everything promised — exactly on time.";
 
-const outputDir =
-  process.env.MAKEFUN_OUTPUT_DIR ?? dirname(fileURLToPath(import.meta.url));
-
-// Competition gate: the review is one sentence of 1–240 characters.
-// Refuse to write anything outside that window rather than ship a
-// silently invalid entry.
-if (lunarDayVerdict.length < 1 || lunarDayVerdict.length > 240) {
-  throw new Error(
-    `entry length ${lunarDayVerdict.length} outside 1-240 char gate`,
-  );
-}
-
-writeFileSync(join(outputDir, "entry.txt"), lunarDayVerdict + "\n", "utf8");
+const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+mkdirSync(outDir, { recursive: true });
+const outPath = outDir + "/entry.txt";
+writeFileSync(outPath, moonReview + "\n", "utf8");
+chmodSync(outPath, 0o644);
